@@ -1,41 +1,47 @@
 import assert from "node:assert/strict";
-import { access } from "node:fs/promises";
-import test from "node:test";
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
-}
+const require = createRequire(import.meta.url);
 
-test("server-renders the personal portfolio with navigation and metadata", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
-  const html = await response.text();
-  assert.match(html, /周文/);
-  assert.match(html, /计算土木工程师/);
-  assert.match(html, /我擅长有限元仿真与结构动力分析，能独立开发工程管理与计算工具。/);
-  for (const section of ["home", "work", "about", "resume", "contact"]) {
-    assert.ok(html.includes(`id="${section}"`), `Missing ${section} section`);
+test("production server renders all portfolio routes in both languages", { timeout: 60000 }, async (t) => {
+  const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "0"], {
+    env: { ...process.env, NO_COLOR: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let log = "";
+  for (const stream of [server.stdout, server.stderr]) stream.on("data", chunk => { log += chunk; });
+  t.after(async () => {
+    if (server.exitCode === null && server.signalCode === null) {
+      const exited = once(server, "exit");
+      server.kill();
+      await exited;
+    }
+  });
+  for (let i = 0; i < 150 && !log.includes("Ready") && server.exitCode === null; i++) await delay(100);
+  const origin = log.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  assert.ok(origin, log);
+  const routes = [
+    ["/", "我擅长有限元仿真", "I specialise in FEA"],
+    ["/projects/finite-elements", "结构静力与动力响应", "Static and Dynamic Structural Response"],
+    ["/projects/structural-dynamics", "多自由度系统响应分析", "Multi-degree-of-freedom System Response"],
+    ["/projects/management", "工程项目工作流工具", "Engineering Project Workflow Tools"],
+    ["/projects/inspection", "结构巡检建模与缺陷标注", "Structural Inspection Modelling and Defect Mapping"],
+  ];
+  for (const [path, zh, en] of routes) {
+    for (const [query, text] of [["", zh], ["?lang=en", en]]) {
+      const response = await fetch(origin + path + query);
+      assert.equal(response.status, 200, path);
+      const html = await response.text();
+      assert.ok(html.includes(text), path + query);
+      if (path === "/") {
+        for (const section of ["home", "work", "about", "resume", "contact"]) assert.ok(html.includes('id="' + section + '"'));
+        assert.match(html, /og\.png/);
+      }
+    }
   }
-  assert.match(html, /切换语言/);
-  assert.match(html, /og\.png/);
-  assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
-  await access(new URL("../public/og.png", import.meta.url));
-  await access(new URL("../public/favicon.svg", import.meta.url));
+  for (const asset of ["/favicon.svg", "/og.png"]) assert.equal((await fetch(origin + asset)).status, 200);
 });
