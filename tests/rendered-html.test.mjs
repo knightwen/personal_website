@@ -27,13 +27,13 @@ test("server-renders the personal portfolio with navigation and metadata", async
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
-  assert.match(html, /Wen Zhou/);
-  assert.match(html, /Computational Civil Engineer/);
-  assert.match(html, /我用计算、仿真与软件/);
+  assert.match(html, /周文/);
+  assert.match(html, /计算土木工程师/);
+  assert.match(html, /我擅长有限元仿真与结构动力分析，能独立开发工程管理与计算工具。/);
   for (const section of ["home", "work", "about", "resume", "contact"]) {
     assert.ok(html.includes(`id="${section}"`), `Missing ${section} section`);
   }
-  assert.match(html, /Language switcher/);
+  assert.match(html, /切换语言/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
   await access(new URL("../public/og.png", import.meta.url));
