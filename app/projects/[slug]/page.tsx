@@ -1,3 +1,4 @@
+import SpaceGassGallery from "../SpaceGassGallery";
 import { notFound } from "next/navigation";
 import { EngineeringVisual } from "../EngineeringVisual";
 
@@ -5,20 +6,14 @@ const cases = {
   "finite-elements": {
     visual: "field",
     zh: {
-      title: "结构静力与动力响应",
-      intro: "用 ANSYS 建立结构模型，分析静载与动载下的结构响应。",
-      sections: [
-        ["建模与校核", "从载荷传递路径出发，确定材料、支承和荷载，将结构离散为有限元网格。"],
-        ["响应分析", "静力分析关注位移和应力分布；动力分析关注响应随时间的变化。解读局部峰值时，需要结合网格与边界条件。"],
-      ],
+      title: "SPACE GASS 有限元建模",
+      intro: "钢结构、料斗与溜槽等工程模型，可旋转和缩放查看构件细节。",
+      sections: [],
     },
     en: {
-      title: "Static and Dynamic Structural Response",
-      intro: "Modelling structures in ANSYS to study their response to static and dynamic loads.",
-      sections: [
-        ["Model setup", "Trace the load path, define material properties, supports and loads, then discretise the structure into finite elements."],
-        ["Response analysis", "Static analysis examines displacement and stress distributions. Dynamic analysis considers how the response evolves over time. Local peaks are interpreted in the context of the mesh and boundary conditions."],
-      ],
+      title: "SPACE GASS Finite Element Models",
+      intro: "Explore steel frames, hoppers and chutes. Rotate and zoom to inspect the structural members.",
+      sections: [],
     },
   },
   "structural-dynamics": {
@@ -70,7 +65,7 @@ export default async function EngineeringCase(props: Props) {
       </header>
       <h1>{text.title}</h1>
       <p className="case-intro">{text.intro}</p>
-      <div className="case-tool">
+      {slug === "finite-elements" ? <SpaceGassGallery english={english} /> : <div className="case-tool">
         <div>{text.sections.map(([title, body]) => (
           <section key={title}><h2>{title}</h2><p>{body}</p></section>
         ))}</div>
@@ -78,7 +73,7 @@ export default async function EngineeringCase(props: Props) {
           <div className="project-visual" aria-hidden="true"><div className="visual-grid" /><EngineeringVisual kind={visual} /></div>
           <figcaption>{english ? "Concept illustration" : "分析示意图"}</figcaption>
         </figure>
-      </div>
+      </div>}
     </main>
   );
 }

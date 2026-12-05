@@ -26,7 +26,7 @@ test("production server renders all portfolio routes in both languages", { timeo
   assert.ok(origin, log);
   const routes = [
     ["/", "我擅长有限元仿真", "I specialise in FEA"],
-    ["/projects/finite-elements", "结构静力与动力响应", "Static and Dynamic Structural Response"],
+    ["/projects/finite-elements", "SPACE GASS 有限元建模", "SPACE GASS Finite Element Models"],
     ["/projects/structural-dynamics", "多自由度系统响应分析", "Multi-degree-of-freedom System Response"],
     ["/projects/management", "工程项目工作流工具", "Engineering Project Workflow Tools"],
     ["/projects/inspection", "结构巡检建模与缺陷标注", "Structural Inspection Modelling and Defect Mapping"],

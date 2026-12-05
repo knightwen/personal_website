@@ -41,3 +41,7 @@ yarn-error.log*
 
 # Generated TypeScript cache
 *.tsbuildinfo
+
+# Local SPACE GASS sources and preview assets
+/DXF/
+/public/models/spacegass/
